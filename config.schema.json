@@ -1,0 +1,343 @@
+{
+  "pluginAlias": "EOSSBMApp",
+  "pluginType": "platform",
+  "singular": true,
+  "schema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "title": "Name",
+        "type": "string",
+        "default": "EOS Sauna"
+      },
+      "host": {
+        "title": "Module Host or URL",
+        "type": "string",
+        "default": "10.0.0.186",
+        "description": "IP address or full URL of the EOS SBM-App module, e.g. 10.0.0.186 or http://10.0.0.186"
+      },
+      "pollInterval": {
+        "title": "Polling Interval",
+        "type": "integer",
+        "default": 10,
+        "minimum": 2,
+        "description": "Seconds between status refreshes."
+      },
+      "requestTimeout": {
+        "title": "Request Timeout",
+        "type": "integer",
+        "default": 5,
+        "minimum": 1,
+        "description": "HTTP request timeout in seconds."
+      },
+      "enableLight": {
+        "title": "Expose Light",
+        "type": "boolean",
+        "default": true
+      },
+      "lightAsDimmer": {
+        "title": "Expose Light as Dimmer",
+        "type": "boolean",
+        "default": false,
+        "description": "If false, the sauna light is exposed as a simple switch. If true, it is exposed as a dimmable lightbulb."
+      },
+      "lightName": {
+        "title": "Light Name",
+        "type": "string",
+        "default": "EOS Sauna Licht"
+      },
+      "saunaSwitchName": {
+        "title": "Sauna Heater Switch Name",
+        "type": "string",
+        "default": "EOS Sauna Heizung"
+      },
+      "saunaSwitchStatusSource": {
+        "title": "Sauna Switch Status Source",
+        "type": "string",
+        "default": "auto",
+        "oneOf": [
+          {
+            "title": "Auto: Sxd or active status S=1/2",
+            "enum": [
+              "auto"
+            ]
+          },
+          {
+            "title": "Setdev field Sxd only",
+            "enum": [
+              "setdev"
+            ]
+          },
+          {
+            "title": "Status field S only",
+            "enum": [
+              "status"
+            ]
+          }
+        ],
+        "description": "Controls how external sauna starts from the native EOS app are reflected in HomeKit. Auto is recommended."
+      },
+      "vaporizerSwitchName": {
+        "title": "Vaporizer Switch Name",
+        "type": "string",
+        "default": "EOS Sauna Verdampfer"
+      },
+      "temperatureSensorName": {
+        "title": "Temperature Sensor Name",
+        "type": "string",
+        "default": "EOS Sauna Temperatur"
+      },
+      "humiditySensorName": {
+        "title": "Humidity Sensor Name",
+        "type": "string",
+        "default": "EOS Sauna Luftfeuchte"
+      },
+      "thermostatName": {
+        "title": "Thermostat Name",
+        "type": "string",
+        "default": "EOS Sauna Solltemperatur"
+      },
+      "enableThermostat": {
+        "title": "Expose Thermostat",
+        "type": "boolean",
+        "default": true
+      },
+      "enableHumiditySensor": {
+        "title": "Expose Humidity Sensor",
+        "type": "boolean",
+        "default": true
+      },
+      "enableSaunaSwitch": {
+        "title": "Enable Sauna Heater Control",
+        "type": "boolean",
+        "default": false,
+        "description": "Disabled by default for safety. Enable only if your sauna installation is approved and protected for remote start."
+      },
+      "enableVaporizerSwitch": {
+        "title": "Enable Vaporizer Control",
+        "type": "boolean",
+        "default": false,
+        "description": "Disabled by default for safety. Enable only if your installation supports safe remote vaporizer operation."
+      },
+      "enableAuxSwitch": {
+        "title": "Enable Auxiliary Output Control",
+        "type": "boolean",
+        "default": false,
+        "description": "Expose the additional EOS output identified as Cxd/Cxc. Enable only if you know what the output controls."
+      },
+      "auxSwitchName": {
+        "title": "Auxiliary Output Switch Name",
+        "type": "string",
+        "default": "EOS Sauna Ausgang"
+      },
+      "auxStatusField": {
+        "title": "Auxiliary Status Field",
+        "type": "string",
+        "default": "Cxd"
+      },
+      "auxCommandField": {
+        "title": "Auxiliary Command Field",
+        "type": "string",
+        "default": "Cxc"
+      },
+      "debug": {
+        "title": "Debug Logging",
+        "type": "boolean",
+        "default": false
+      },
+      "enableAllOffSwitch": {
+        "title": "Enable Complete Off Switch",
+        "type": "boolean",
+        "default": false,
+        "description": "Expose a momentary HomeKit switch that sends a complete off sequence: sauna off, vaporizer off, light off, and ventilation/aux output off."
+      },
+      "allOffSwitchName": {
+        "title": "Complete Off Switch Name",
+        "type": "string",
+        "default": "EOS Sauna Alles Aus"
+      },
+      "forceHomeKitUpdates": {
+        "title": "Force HomeKit Updates On Every Poll",
+        "type": "boolean",
+        "default": true,
+        "description": "If enabled, the plugin publishes all current EOS states to HomeKit on every poll, even if the value has not changed. This can help the Apple Home app update after changes made in the native EOS app."
+      },
+      "allOffAfterBurnerCommandField": {
+        "title": "After Burner Off Command Field",
+        "type": "string",
+        "default": "AHxc",
+        "description": "Command field used by the complete off switch to stop EOS after-burner/after-run mode. AHxd was observed as the status field; AHxc is used as the matching off command."
+      },
+      "enableFinnishSaunaSwitch": {
+        "title": "Enable Finnish Sauna Mode Switch",
+        "type": "boolean",
+        "default": false,
+        "description": "Expose a separate switch for Finnish sauna mode. ON sends Vxc=0 and Sxc=1. OFF sends Vxc=0 and Sxc=0."
+      },
+      "finnishSaunaSwitchName": {
+        "title": "Finnish Sauna Switch Name",
+        "type": "string",
+        "default": "Sauna Finnisch"
+      },
+      "enableBioSaunaSwitch": {
+        "title": "Enable Bio Sauna Mode Switch",
+        "type": "boolean",
+        "default": false,
+        "description": "Expose a separate switch for BIO sauna mode. ON sends Sxc=1 and Vxc=1. OFF sends Vxc=0 and Sxc=0."
+      },
+      "bioSaunaSwitchName": {
+        "title": "Bio Sauna Switch Name",
+        "type": "string",
+        "default": "Bio Sauna"
+      },
+      "thermostatModeControl": {
+        "title": "Thermostat Heat/Off Action",
+        "type": "string",
+        "default": "finnish",
+        "oneOf": [
+          {
+            "title": "Temperature only: ignore Heat/Off",
+            "enum": [
+              "none"
+            ]
+          },
+          {
+            "title": "Heat starts Finnish sauna, Off stops sauna",
+            "enum": [
+              "finnish"
+            ]
+          },
+          {
+            "title": "Heat starts BIO sauna, Off stops sauna",
+            "enum": [
+              "bio"
+            ]
+          },
+          {
+            "title": "Generic Sxc-only Heat/Off control",
+            "enum": [
+              "generic"
+            ]
+          }
+        ],
+        "description": "Controls what Apple Home thermostat Heat/Off commands do. Use finnish when the thermostat tile should start normal sauna mode. Use none if the thermostat should only set target temperature."
+      },
+      "auxOnDuringAfterBurner": {
+        "title": "Show Ventilation On During After Burner",
+        "type": "boolean",
+        "default": true,
+        "description": "When enabled, the Lüftung/Aux switch is shown as ON during EOS after-burner/after-run mode (S=3 or AHxd=1). OFF attempts during after-burner are ignored; use the complete off switch to stop after-burner."
+      },
+      "afterBurnerStatusField": {
+        "title": "After Burner Status Field",
+        "type": "string",
+        "default": "AHxd",
+        "description": "Status field used to detect after-burner/after-run mode in addition to EOS status S=3."
+      },
+      "enableBioHumidityControl": {
+        "title": "Enable BIO Sauna Humidity Control",
+        "type": "boolean",
+        "default": false,
+        "description": "Expose a HomeKit humidifier-style control for BIO sauna humidity. Current humidity is read from H, target humidity from Hd, and target writes use Hc."
+      },
+      "bioHumidityControlName": {
+        "title": "BIO Sauna Humidity Control Name",
+        "type": "string",
+        "default": "Bio Sauna Luftfeuchte"
+      },
+      "bioDefaultHumidity": {
+        "title": "BIO Sauna Default Humidity",
+        "type": "integer",
+        "default": 40,
+        "minimum": 0,
+        "maximum": 100,
+        "description": "Default target humidity sent with Hc when BIO sauna mode is started."
+      },
+      "bioHumidityMin": {
+        "title": "BIO Humidity Minimum",
+        "type": "integer",
+        "default": 0,
+        "minimum": 0,
+        "maximum": 100
+      },
+      "bioHumidityMax": {
+        "title": "BIO Humidity Maximum",
+        "type": "integer",
+        "default": 100,
+        "minimum": 0,
+        "maximum": 100
+      },
+      "bioHumidityStep": {
+        "title": "BIO Humidity Step",
+        "type": "integer",
+        "default": 5,
+        "minimum": 1,
+        "maximum": 20
+      },
+      "bioHumidityOnlyWhenBioSauna": {
+        "title": "Allow Humidity Writes Only In BIO Mode",
+        "type": "boolean",
+        "default": true,
+        "description": "If enabled (recommended), target humidity changes are accepted only while BIO sauna mode is active. In Finnish sauna or inactive mode the BIO humidity service remains display-only and writes are ignored."
+      },
+      "separateRegulatorAccessories": {
+      "title": "Separate Regler als eigene Geräte",
+      "type": "boolean",
+      "default": true,
+      "description": "Legt Thermostat und Bio-Luftfeuchte-Regler als eigene HomeKit-Zubehoergeraete an. Standard: folgt separateSwitchAccessories."
+    },
+    "separateSwitchAccessories": {
+        "title": "Expose Switches As Separate Accessories",
+        "type": "boolean",
+        "default": false,
+        "description": "If enabled, light and switch controls are exposed as separate HomeKit accessories. This can make Apple Home show the important controls as individual room tiles instead of grouping everything into one climate tile."
+      }
+    },
+    "required": [
+      "host"
+    ]
+  },
+  "layout": [
+    "name",
+    "host",
+    "pollInterval",
+    "requestTimeout",
+    "enableLight",
+    "lightAsDimmer",
+    "lightName",
+    "saunaSwitchName",
+    "saunaSwitchStatusSource",
+    "enableFinnishSaunaSwitch",
+    "finnishSaunaSwitchName",
+    "enableBioSaunaSwitch",
+    "bioSaunaSwitchName",
+    "enableBioHumidityControl",
+    "bioHumidityControlName",
+    "bioDefaultHumidity",
+    "bioHumidityMin",
+    "bioHumidityMax",
+    "bioHumidityStep",
+    "bioHumidityOnlyWhenBioSauna",
+    "vaporizerSwitchName",
+    "temperatureSensorName",
+    "humiditySensorName",
+    "thermostatName",
+    "thermostatModeControl",
+    "enableThermostat",
+    "enableHumiditySensor",
+    "enableSaunaSwitch",
+    "enableVaporizerSwitch",
+    "enableAuxSwitch",
+    "auxSwitchName",
+    "auxStatusField",
+    "auxCommandField",
+    "auxOnDuringAfterBurner",
+    "afterBurnerStatusField",
+    "enableAllOffSwitch",
+    "allOffSwitchName",
+    "allOffAfterBurnerCommandField",
+    "separateSwitchAccessories",
+    "forceHomeKitUpdates",
+    "debug"
+  ]
+}
