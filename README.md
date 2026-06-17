@@ -1,5 +1,7 @@
 # homebridge-eos-sbm-app
 
+This plugin works with Homebridge and the EOS sauna control system using the SBM-App module.
+
 Homebridge platform plugin for **EOS SBM-App / WEB@Sauna** sauna modules using the local HTTP API.
 
 This plugin exposes an EOS sauna controller to Apple Home via Homebridge. It supports Finnish sauna mode, BIO sauna mode, light, auxiliary output / Lüftung, temperature target, humidity display and BIO humidity target control.
