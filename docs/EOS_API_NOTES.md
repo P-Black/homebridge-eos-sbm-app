@@ -1,44 +1,41 @@
-# EOS API notes
+# EOS SBM-App local API notes
 
-The plugin uses the local WEB@Sauna / EOS SBM-App HTTP API.
+The EOS SBM-App / WEB@Sauna module exposes local HTTP endpoints used by its web interface.
 
-Observed endpoints:
+Common read endpoints:
 
 ```text
-GET  /__/usr/eos/is
-GET  /__/usr/eos/setdev
-POST /__/usr/eos/setcld
+/__/usr/eos/is
+/__/usr/eos/setdev
+/__/usr/eos/cfg
 ```
 
-Observed status fields:
+Command endpoint:
 
-| Field | Meaning |
-|---|---|
-| `S` | Operating state: 0 inactive, 1 Finnish, 2 BIO, 3 after burner, 4 fault |
-| `T` | Current temperature |
-| `H` | Current humidity |
-| `Lxd` | Light state |
-| `Sxd` | Sauna/heater state |
-| `Vxd` | Vaporizer/BIO state |
-| `Cxd` | Auxiliary output / Lüftung state |
-| `AHxd` | After-burner/Nachlauf state |
-| `Td` | Target temperature |
-| `Hd` | Target humidity |
+```text
+/__/usr/eos/setcld
+```
 
-Observed command fields:
-
-| Field | Meaning |
-|---|---|
-| `Lxc` | Light on/off |
-| `Sxc` | Sauna/heater on/off |
-| `Vxc` | Vaporizer/BIO on/off |
-| `Cxc` | Auxiliary output / Lüftung on/off |
-| `AHxc` | After-burner off command |
-| `Tc` | Target temperature |
-| `Hc` | Target humidity |
-
-Command example:
+Commands are sent as raw JSON followed by CRLF, for example:
 
 ```bash
-curl -X POST http://10.0.0.186/__/usr/eos/setcld --data-binary $'{"Cxc":1}\r\n'
+curl -X POST http://10.0.0.186/__/usr/eos/setcld --data-binary $'{"Sxc":1}\r\n'
 ```
+
+Important fields:
+
+| Field | Meaning |
+|---|---|
+| `S` | EOS state: inactive, Finnish, BIO, after-burner, fault |
+| `T` | Current temperature |
+| `H` | Current humidity |
+| `Sxd` / `Sxc` | Sauna/heater status and command |
+| `Vxd` / `Vxc` | Vaporizer/BIO status and command |
+| `Lxd` / `Lxc` | Light status and command |
+| `Ld` / `Lc` | Light brightness status and command |
+| `Cxd` / `Cxc` | Lüftung auxiliary output status and command |
+| `AHxd` / `AHxc` | After-burner / after-run status and command |
+| `Td` / `Tc` | Target temperature status and command |
+| `Hd` / `Hc` | Target humidity status and command |
+
+The plugin deliberately avoids exposing network configuration, reboot, save configuration or factory restore commands to HomeKit.

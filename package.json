@@ -1,6 +1,6 @@
 {
   "name": "homebridge-eos-sbm-app",
-  "version": "0.1.19",
+  "version": "0.1.24",
   "description": "Homebridge plugin for EOS SBM-App sauna modules using the local WEB@Sauna HTTP API.",
   "main": "index.js",
   "license": "MIT",
@@ -17,7 +17,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/P-Black/homebridge-eos-sbm-app.git"
+    "url": "git+https://github.com/P-Black/homebridge-eos-sbm-app.git"
   },
   "bugs": {
     "url": "https://github.com/P-Black/homebridge-eos-sbm-app/issues"
@@ -26,8 +26,23 @@
   "files": [
     "index.js",
     "config.schema.json",
-    "README.md",
-    "LICENSE"
+    "README.md"
   ],
-  "dependencies": {}
+  "dependencies": {},
+  "author": {
+    "name": "P-Black",
+    "url": "https://github.com/P-Black"
+  },
+  "maintainers": [
+    {
+      "name": "P-Black",
+      "url": "https://github.com/P-Black"
+    }
+  ],
+  "contributors": [
+    {
+      "name": "P-Black",
+      "url": "https://github.com/P-Black"
+    }
+  ]
 }

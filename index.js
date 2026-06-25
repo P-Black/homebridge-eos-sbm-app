@@ -87,6 +87,7 @@ class EOSSBMAppPlatform {
     this.writeQueue = Promise.resolve();
     this.allOffInProgress = false;
     this.lastPublished = {};
+    this.lastTransientRefreshWarningAt = 0;
 
     this.api.on('didFinishLaunching', () => {
       this.discoverDevices();
@@ -205,9 +206,24 @@ class EOSSBMAppPlatform {
     try {
       return await this.refreshState();
     } catch (error) {
+      if (this.isTransientRefreshError(error)) {
+        const now = Date.now();
+        // EOS modules can temporarily reject status requests, especially after commands or while the web UI is busy.
+        // Keep the last valid state and retry on the next poll instead of logging a hard refresh failure every time.
+        if (this.debug || now - this.lastTransientRefreshWarningAt > 5 * 60 * 1000) {
+          const statusCode = error.statusCode || 405;
+          this.log.info(`Refresh skipped: EOS temporarily rejected the status request with HTTP ${statusCode}; keeping last known state and retrying on next poll.`);
+          this.lastTransientRefreshWarningAt = now;
+        }
+        return this.state;
+      }
       this.log.warn(`${prefix}: ${error.message}`);
       return this.state;
     }
+  }
+
+  isTransientRefreshError(error) {
+    return Boolean(error && (error.statusCode === 405 || /HTTP 405/.test(String(error.message || ''))));
   }
 
   normalizeHost(host) {
@@ -296,7 +312,10 @@ class EOSSBMAppPlatform {
 
       const text = await response.text();
       if (!response.ok) {
-        throw new Error(`${options.method || 'GET'} ${url} failed with HTTP ${response.status}: ${text}`);
+        const error = new Error(`${options.method || 'GET'} ${url} failed with HTTP ${response.status}: ${text}`);
+        error.statusCode = response.status;
+        error.responseText = text;
+        throw error;
       }
       return text;
     } catch (error) {
@@ -335,7 +354,10 @@ class EOSSBMAppPlatform {
         res.on('end', () => {
           const text = Buffer.concat(chunks).toString('utf8');
           if (res.statusCode < 200 || res.statusCode >= 300) {
-            reject(new Error(`${method} ${url.toString()} failed with HTTP ${res.statusCode}: ${text}`));
+            const error = new Error(`${method} ${url.toString()} failed with HTTP ${res.statusCode}: ${text}`);
+            error.statusCode = res.statusCode;
+            error.responseText = text;
+            reject(error);
             return;
           }
           resolve(text);
@@ -836,9 +858,6 @@ class EOSSaunaAccessory {
     }
     service.displayName = name;
     service.setCharacteristic(Characteristic.Name, name);
-    if (Characteristic.ConfiguredName) {
-      service.updateCharacteristic(Characteristic.ConfiguredName, name);
-    }
     return service;
   }
 

@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.1.24
+
+- Removed unsupported `ConfiguredName` characteristic assignments from HomeKit services.
+- Fixes Homebridge warnings such as `Characteristic not in required or optional characteristic section` for Switch, Thermostat, HumiditySensor, TemperatureSensor and HumidifierDehumidifier services.
+- No functional behavior changes compared with 0.1.23.
+
+## 0.1.23
+
+- Improved logging for temporary EOS HTTP 405 refresh responses.
+- Known temporary 405 refresh responses are now logged as `Refresh skipped` instead of `Refresh failed`.
+
+## 0.1.22
+
+- Added graceful handling for temporary HTTP 405 responses during refresh.
+- The plugin keeps the last known state and retries on the next polling cycle.
+
+## 0.1.21
+
+- Added extended package metadata for author, maintainers and contributors.
+- No functional behavior changes compared with 0.1.19/0.1.20.
+
+## 0.1.20
+
+- Added GitHub metadata for repository, bugs, homepage and author.
+- No functional behavior changes compared with 0.1.19.
+
 ## 0.1.19
 
 - Added separated regulator accessory support via `separateRegulatorAccessories`.

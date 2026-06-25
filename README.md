@@ -1,212 +1,202 @@
 # homebridge-eos-sbm-app
 
-This plugin works with Homebridge and the EOS sauna control system using the SBM-App module.
+Homebridge platform plugin for EOS SBM-App / WEB@Sauna sauna modules using the local HTTP API.
 
-Homebridge platform plugin for **EOS SBM-App / WEB@Sauna** sauna modules using the local HTTP API.
+This plugin exposes the most relevant sauna controls to Apple Home / HomeKit:
 
-This plugin exposes an EOS sauna controller to Apple Home via Homebridge. It supports Finnish sauna mode, BIO sauna mode, light, auxiliary output / Lüftung, temperature target, humidity display and BIO humidity target control.
+- Finnish sauna mode
+- BIO sauna mode
+- Lüftung auxiliary output
+- Light control
+- Complete off switch
+- Temperature regulator
+- BIO humidity regulator
+- Current temperature and humidity sensors
+- After-burner / after-run awareness
 
-IMPORTANT: The host's IP address in the config.json file must match the IP address of the EOS SMB module. For illustrative purposes, 10.0.0.186 was chosen.
+The current release is **v0.1.24**.
 
-> Version: **0.1.19**
+## Requirements
 
-## Features
+- Homebridge 1.6 or newer
+- Node.js 18 or newer
+- EOS SBM-App / WEB@Sauna module reachable in the local network
+- Local HTTP access to the EOS module, for example `http://10.0.0.186`
 
-- Finnish sauna mode switch
-- BIO sauna mode switch
-- Sauna light switch or optional dimmer
-- Auxiliary output as **Lüftung** switch
-- After-burner / Nachlauf display logic for Lüftung
-- Complete off momentary switch: **Sauna Alles Aus**
-- Temperature thermostat: **Sauna Solltemperatur**
-- Temperature sensor: **Sauna Temperatur**
-- Humidity sensor: **Sauna Luftfeuchte**
-- BIO humidity controller: **Bio Sauna Luftfeuchte**
-- Default BIO humidity value, for example 40 %
-- Optional separated HomeKit accessories for clearer Apple Home room tiles
+## Installation from local `.tgz`
 
-## Tested / discovered EOS fields
-
-The EOS module provides local HTTP endpoints such as:
-
-```text
-GET  /__/usr/eos/is
-GET  /__/usr/eos/setdev
-POST /__/usr/eos/setcld
-```
-
-Relevant fields used by the plugin:
-
-| Field | Meaning |
-|---|---|
-| `S` | EOS operating state. `0` inactive, `1` Finnish, `2` BIO, `3` after burner, `4` fault |
-| `T` | Current temperature |
-| `H` | Current humidity |
-| `Sxd` | Sauna / heater status |
-| `Vxd` | Vaporizer / BIO status |
-| `Lxd` | Light status |
-| `Cxd` | Lüftung / auxiliary output status |
-| `AHxd` | After-burner / Nachlauf status |
-| `Td` | Target temperature |
-| `Hd` | Target humidity |
-| `Sxc` | Sauna / heater command |
-| `Vxc` | Vaporizer / BIO command |
-| `Lxc` | Light command |
-| `Cxc` | Lüftung / auxiliary output command |
-| `AHxc` | After-burner off command |
-| `Tc` | Target temperature command |
-| `Hc` | Target humidity command |
-
-Commands are sent to `/__/usr/eos/setcld` as raw JSON plus CRLF, for example:
+Copy the release package to the Homebridge host:
 
 ```bash
-curl -X POST http://10.0.0.186/__/usr/eos/setcld --data-binary $'{"Sxc":1}\r\n'
+scp ~/Downloads/homebridge-eos-sbm-app-0.1.24.tgz pi@Homebridge1.local:/home/pi/
 ```
 
-## Recommended Homebridge configuration
+On Homebridge OS / Debian Trixie installations where Node/npm live under `/opt/homebridge`, install with:
 
-Add this block inside the `platforms` array of your Homebridge `config.json`.
+```bash
+sudo /opt/homebridge/bin/node /opt/homebridge/bin/npm install --prefix /var/lib/homebridge /home/pi/homebridge-eos-sbm-app-0.1.24.tgz
+sudo hb-service restart
+```
+
+Check the installed version:
+
+```bash
+sudo /opt/homebridge/bin/node /opt/homebridge/bin/npm list --prefix /var/lib/homebridge --depth=0 | grep eos
+```
+
+Expected output:
+
+```text
+homebridge-eos-sbm-app@0.1.24
+```
+
+On classic installations with system npm, this may also work:
+
+```bash
+sudo npm install --prefix /var/lib/homebridge /home/pi/homebridge-eos-sbm-app-0.1.24.tgz
+sudo hb-service restart
+```
+
+## Recommended configuration
 
 ```json
 {
-    "platform": "EOSSBMApp",
-    "name": "EOS Sauna",
-    "host": "10.0.0.186",
-    "pollInterval": 5,
+  "platform": "EOSSBMApp",
+  "name": "EOS Sauna",
+  "host": "10.0.0.186",
+  "pollInterval": 5,
 
-    "enableLight": true,
-    "lightAsDimmer": false,
-    "lightName": "Licht",
+  "enableLight": true,
+  "lightAsDimmer": false,
+  "lightName": "Licht",
 
-    "enableFinnishSaunaSwitch": true,
-    "finnishSaunaSwitchName": "Sauna Finnisch",
+  "enableFinnishSaunaSwitch": true,
+  "finnishSaunaSwitchName": "Sauna Finnisch",
 
-    "enableBioSaunaSwitch": true,
-    "bioSaunaSwitchName": "Bio Sauna",
+  "enableBioSaunaSwitch": true,
+  "bioSaunaSwitchName": "Bio Sauna",
 
-    "enableBioHumidityControl": true,
-    "bioHumidityControlName": "Bio Sauna Luftfeuchte",
-    "bioDefaultHumidity": 40,
-    "bioHumidityMin": 0,
-    "bioHumidityMax": 100,
-    "bioHumidityStep": 5,
-    "bioHumidityOnlyWhenBioSauna": true,
+  "enableBioHumidityControl": true,
+  "bioHumidityControlName": "Bio Sauna Luftfeuchte",
+  "bioDefaultHumidity": 40,
+  "bioHumidityMin": 0,
+  "bioHumidityMax": 100,
+  "bioHumidityStep": 5,
+  "bioHumidityOnlyWhenBioSauna": true,
 
-    "enableAuxSwitch": true,
-    "auxSwitchName": "Lüftung",
-    "auxStatusField": "Cxd",
-    "auxCommandField": "Cxc",
-    "auxOnDuringAfterBurner": true,
-    "afterBurnerStatusField": "AHxd",
+  "enableAuxSwitch": true,
+  "auxSwitchName": "Lüftung",
+  "auxStatusField": "Cxd",
+  "auxCommandField": "Cxc",
+  "auxOnDuringAfterBurner": true,
+  "afterBurnerStatusField": "AHxd",
 
-    "enableAllOffSwitch": true,
-    "allOffSwitchName": "Sauna Alles Aus",
-    "allOffAfterBurnerCommandField": "AHxc",
+  "enableAllOffSwitch": true,
+  "allOffSwitchName": "Sauna Alles Aus",
+  "allOffAfterBurnerCommandField": "AHxc",
 
-    "enableThermostat": true,
-    "thermostatName": "Sauna Solltemperatur",
-    "thermostatModeControl": "finnish",
+  "enableThermostat": true,
+  "thermostatName": "Sauna Solltemperatur",
+  "thermostatModeControl": "finnish",
 
-    "temperatureSensorName": "Sauna Temperatur",
+  "temperatureSensorName": "Sauna Temperatur",
 
-    "enableHumiditySensor": true,
-    "humiditySensorName": "Sauna Luftfeuchte",
+  "enableHumiditySensor": true,
+  "humiditySensorName": "Sauna Luftfeuchte",
 
-    "separateSwitchAccessories": true,
-    "separateRegulatorAccessories": true,
+  "separateSwitchAccessories": true,
+  "separateRegulatorAccessories": true,
 
-    "forceHomeKitUpdates": true,
-    "debug": false
+  "forceHomeKitUpdates": true,
+  "debug": false
 }
 ```
 
-## Apple Home layout recommendation
+## Apple Home layout options
 
-For the clearest Apple Home layout, enable:
+For a clearer Apple Home layout, enable:
 
 ```json
 "separateSwitchAccessories": true,
 "separateRegulatorAccessories": true
 ```
 
-Expected structure:
+This creates separate HomeKit accessories for:
 
-| Apple Home item | Type |
-|---|---|
-| Sauna Finnisch | Switch |
-| Bio Sauna | Switch |
-| Lüftung | Switch |
-| Licht | Switch or Lightbulb |
-| Sauna Alles Aus | Momentary switch |
-| Sauna Solltemperatur | Thermostat / climate regulator |
-| Bio Sauna Luftfeuchte | Humidity regulator |
-| Sauna Temperatur | Temperature sensor |
-| Sauna Luftfeuchte | Humidity sensor |
+- `Sauna Finnisch`
+- `Bio Sauna`
+- `Lüftung`
+- `Licht`
+- `Sauna Alles Aus`
+- `Sauna Solltemperatur`
+- `Bio Sauna Luftfeuchte`
 
-Apple Home still decides the exact visual grouping. The plugin can expose proper HomeKit service types, but cannot force Apple's app to use a specific tile order or layout.
+After changing this structure, remove old EOS/Sauna cached accessories in Homebridge UI and restart Homebridge.
 
-After changing `separateSwitchAccessories` or `separateRegulatorAccessories`, clear the old Homebridge cached accessories for this plugin and restart Homebridge.
+## EOS field mapping
 
-## Mode switch behavior
+The plugin uses the following local EOS fields:
 
-### Sauna Finnisch
+| Function | Status field | Command field |
+|---|---:|---:|
+| Light on/off | `Lxd` | `Lxc` |
+| Light brightness | `Ld` | `Lc` |
+| Sauna / heater | `Sxd` | `Sxc` |
+| Vaporizer / BIO | `Vxd` | `Vxc` |
+| Lüftung auxiliary output | `Cxd` | `Cxc` |
+| After-burner / after-run | `AHxd` | `AHxc` |
+| Current temperature | `T` | - |
+| Target temperature | `Td` | `Tc` |
+| Current humidity | `H` | - |
+| Target humidity | `Hd` | `Hc` |
+| EOS state | `S` | - |
 
-ON sends:
+Known EOS states:
+
+| `S` | Meaning |
+|---:|---|
+| 0 | Inactive |
+| 1 | Finnish sauna |
+| 2 | BIO sauna |
+| 3 | After Burner / after-run |
+| 4 | Fault |
+
+## Mode switches
+
+`Sauna Finnisch` ON sends:
 
 ```text
 Vxc=0
 Sxc=1
 ```
 
-OFF sends:
-
-```text
-Vxc=0
-Sxc=0
-```
-
-### Bio Sauna
-
-ON sends:
+`Bio Sauna` ON sends:
 
 ```text
 Sxc=1
 Vxc=1
-Hc=<bioDefaultHumidity>
-```
-
-With the recommended config this means:
-
-```text
 Hc=40
 ```
 
-OFF sends:
+The default BIO humidity is configurable with:
 
-```text
-Vxc=0
-Sxc=0
+```json
+"bioDefaultHumidity": 40
 ```
 
-## BIO humidity control
+## BIO humidity behavior
 
-The optional **Bio Sauna Luftfeuchte** regulator uses:
+The BIO humidity regulator displays the current and target humidity in all modes.
 
-| Field | Meaning |
-|---|---|
-| `H` | Current humidity |
-| `Hd` | Target humidity |
-| `Hc` | Target humidity command |
-
-With:
+Writes to the target humidity are accepted only while BIO sauna mode is active when:
 
 ```json
 "bioHumidityOnlyWhenBioSauna": true
 ```
 
-humidity values are always displayed, but changing the target humidity from Apple Home is only accepted while BIO sauna mode is active. In Finnish mode or inactive mode, the value is display-only.
+In Finnish sauna mode or inactive mode, Apple Home changes are ignored and the previous EOS target humidity is restored in HomeKit.
 
-## Lüftung and after-burner behavior
+## Lüftung and after-burner mode
 
 With:
 
@@ -215,132 +205,26 @@ With:
 "afterBurnerStatusField": "AHxd"
 ```
 
-**Lüftung** is displayed as ON if either the actual auxiliary output is on or the EOS controller reports after-burner / Nachlauf.
+`Lüftung` is displayed as ON while the EOS module is in after-burner / after-run mode. During this state, turning the Lüftung switch off in Apple Home is not allowed; use `Sauna Alles Aus` to end the after-run state.
 
-During after-burner mode, the Lüftung switch is used as a state indicator. Trying to turn it off from Apple Home will immediately restore the ON state. To stop after-burner, use **Sauna Alles Aus**.
+## Complete off switch
 
-When the sauna is inactive and `Cxd=0`, the Lüftung switch returns to OFF.
+`Sauna Alles Aus` sends the complete off sequence:
 
-## Sauna Alles Aus
+- `Sxc=0`
+- `Vxc=0`
+- `Lxc=0`
+- `Cxc=0`
+- `AHxc=0`
 
-The optional complete-off momentary switch sends:
+The switch automatically returns to off in HomeKit after sending the sequence.
 
-```text
-Sxc=0
-Vxc=0
-Lxc=0
-Cxc=0
-AHxc=0
-```
+## Refresh behavior
 
-The switch resets itself to OFF after use.
+Version 0.1.23 and later handle temporary HTTP 405 responses from the EOS module more gently. The plugin keeps the last known state and retries on the next poll.
 
-## Thermostat behavior
+Version 0.1.24 removes unsupported `ConfiguredName` writes to avoid Homebridge warnings.
 
-With:
+## Notes
 
-```json
-"thermostatModeControl": "finnish"
-```
-
-setting the thermostat to heat starts Finnish sauna mode. Setting the thermostat to off stops sauna mode.
-
-With:
-
-```json
-"thermostatModeControl": "none"
-```
-
-the thermostat only changes target temperature and ignores heat/off commands.
-
-## Installation from local package
-
-Copy the package to the Homebridge host:
-
-```bash
-scp homebridge-eos-sbm-app-0.1.19.tgz pi@homebridge.local:/home/pi/
-```
-
-Install it in the Homebridge prefix and globally:
-
-```bash
-ssh pi@homebridge.local
-sudo npm install --prefix /var/lib/homebridge /home/pi/homebridge-eos-sbm-app-0.1.19.tgz
-sudo npm install -g --unsafe-perm /home/pi/homebridge-eos-sbm-app-0.1.19.tgz
-sudo hb-service restart
-```
-
-Check installed version:
-
-```bash
-sudo npm list --prefix /var/lib/homebridge --depth=0 | grep eos
-```
-
-Expected:
-
-```text
-homebridge-eos-sbm-app@0.1.19
-```
-
-## Installation from GitHub source
-
-```bash
-git clone https://github.com/P-Black/homebridge-eos-sbm-app.git
-cd homebridge-eos-sbm-app
-npm install
-npm pack
-```
-
-Then copy and install the generated `.tgz` file on your Homebridge host.
-
-## Publishing to npm
-
-Before publishing, update the GitHub placeholder URLs in `package.json`.
-
-```bash
-npm login
-npm publish --access public
-```
-
-After publishing, the plugin can be installed with:
-
-```bash
-sudo npm install --prefix /var/lib/homebridge homebridge-eos-sbm-app
-sudo npm install -g --unsafe-perm homebridge-eos-sbm-app
-sudo hb-service restart
-```
-
-## Troubleshooting
-
-### Apple Home still shows the old combined tile
-
-Clear old cached accessories:
-
-```text
-Homebridge UI → Settings → Cached Accessories → remove old EOS/Sauna accessories → restart Homebridge
-```
-
-If Apple Home still keeps the old structure, it may be necessary to remove and re-add the Homebridge bridge in Apple Home.
-
-### Live logs
-
-```bash
-sudo journalctl -u homebridge -f
-```
-
-EOS-specific logs:
-
-```bash
-sudo journalctl -u homebridge -b --no-pager | grep -i "EOS"
-```
-
-### Direct API check
-
-```bash
-curl -s http://10.0.0.186/__/usr/eos/is
-curl -s http://10.0.0.186/__/usr/eos/setdev
-```
-
-## Security notes
-
-This plugin talks to the EOS module on the local network. It does not require cloud credentials. Do not expose the EOS module directly to the internet.
+This plugin intentionally does not expose network settings, reboot, factory reset or bus configuration as HomeKit controls. These are maintenance functions and should not be triggered accidentally from Apple Home.
